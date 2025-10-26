@@ -1,0 +1,11 @@
+name = "srm-bus-tracking-api"
+main = "src/index.js"
+compatibility_date = "2024-10-01"
+
+# Create with:
+#   wrangler kv:namespace create DRIVERS
+# Copy the returned id and preview_id into the fields below
+[[kv_namespaces]]
+binding = "DRIVERS"
+id = "<set-after-wrangler-kv-create>"
+preview_id = "<set-after-wrangler-kv-create>"

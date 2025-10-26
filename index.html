@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRM Bus Tracking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #d4af37 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(30, 60, 114, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.25),
+                0 0 0 1px rgba(212, 175, 55, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            padding: 50px;
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+            border: 2px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 20px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: #d4af37;
+            border: 2px solid #d4af37;
+        }
+
+        h1 {
+            color: #1e3c72;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            display: none;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+        }
+
+        .btn.gold {
+            background: linear-gradient(135deg, #d4af37 0%, #c5a028 100%);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn.gold:hover {
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .btn.back {
+            background: #6c757d;
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn.full-width {
+            grid-column: span 2;
+        }
+
+        .btn.small {
+            padding: 10px 18px;
+            font-size: 0.85rem;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .form-section label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1e3c72;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-section input,
+        .form-section select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-section input:focus,
+        .form-section select:focus {
+            outline: none;
+            border-color: #2a5298;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        .input-group .btn {
+            flex: 0 0 auto;
+            padding: 14px 24px;
+            font-size: 0.9rem;
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            box-shadow: 0 8px 20px rgba(30, 60, 114, 0.3);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .info-panel h3 {
+            margin-bottom: 18px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.5);
+            padding-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-panel p {
+            margin: 10px 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .info-panel strong {
+            font-weight: 600;
+            color: #d4af37;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: 10px;
+        }
+
+        .status-online {
+            background: #28a745;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.4);
+        }
+
+        .status-offline {
+            background: #dc3545;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.4);
+        }
+
+        .history-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            max-height: 350px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+        }
+
+        .history-section h4 {
+            margin-bottom: 15px;
+            color: #1e3c72;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .history-item {
+            background: white;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #2a5298;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .driver-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .driver-card {
+            background: white;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #d4af37;
+            transition: all 0.3s ease;
+        }
+
+        .driver-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .driver-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .driver-info {
+            flex: 1;
+        }
+
+        .driver-name {
+            font-weight: 700;
+            color: #1e3c72;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .driver-details {
+            color: #666;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .driver-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .map-link {
+            color: #d4af37;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .map-link:hover {
+            border-bottom-color: #d4af37;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #d4af37, transparent);
+            margin: 30px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 25px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .btn-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .logo-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+
+            .driver-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .input-group .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active">
+            <div class="header">
+                <div class="logo-container">
+                    <div class="logo-icon">🚌</div>
+                    <h1>SRM Bus Tracking</h1>
+                </div>
+                <p class="subtitle">Professional Real-Time Transportation Management System</p>
+            </div>
+            
+            <div class="btn-grid">
+                <button class="btn" onclick="showScreen('driver-login')">Driver Portal</button>
+                <button class="btn gold" onclick="showScreen('student-tracking')">Student Access</button>
+                <button class="btn" onclick="showScreen('map-screen')">Live Map</button>
+            </div>
+            
+            <button class="btn back full-width" onclick="viewAllDrivers()">View All Drivers</button>
+        </div>
+
+        <!-- Driver Login Screen -->
+        <div id="driver-login" class="screen">
+            <div class="header">
+                <h1>Driver Portal</h1>
+                <p class="subtitle">Secure Driver Authentication</p>
+            </div>
+            
+            <div class="form-section">
+                <label>Driver Identification Number</label>
+                <div class="input-group">
+                    <input type="text" id="driver-id" placeholder="Enter Driver ID (e.g., DRV001)">
+                    <button class="btn gold" onclick="fetchDriverDetails()">Fetch</button>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <label>Full Name</label>
+                <input type="text" id="driver-name" placeholder="Enter full name">
+            </div>
+            
+            <div class="form-section">
+                <label>Contact Number</label>
+                <input type="tel" id="driver-phone" placeholder="+91 1234567890">
+            </div>
+            
+            <div class="form-section">
+                <label>Assigned Route</label>
+                <select id="driver-route">
+                    <option value="">Select Route</option>
+                    <option value="Route A - SRM University to T.Nagar">Route A - SRM to T.Nagar</option>
+                    <option value="Route B - SRM University to Chennai Central">Route B - SRM to Chennai Central</option>
+                    <option value="Route C - SRM University to Tambaram">Route C - SRM to Tambaram</option>
+                    <option value="Route D - SRM University to Velachery">Route D - SRM to Velachery</option>
+                    <option value="Route E - SRM University to Anna Nagar">Route E - SRM to Anna Nagar</option>
+                    <option value="Route F - SRM University to Adyar">Route F - SRM to Adyar</option>
+                    <option value="Route G - SRM University to Guindy">Route G - SRM to Guindy</option>
+                    <option value="Route H - SRM University to OMR IT Corridor">Route H - SRM to OMR IT Corridor</option>
+                </select>
+            </div>
+            
+            <div class="btn-grid">
+                <button class="btn back" onclick="showScreen('welcome-screen')">Back</button>
+                <button class="btn gold" onclick="driverLogin()">Start Tracking</button>
+            </div>
+        </div>
+
+        <!-- Driver Dashboard -->
+        <div id="driver-dashboard" class="screen">
+            <div class="header">
+                <h1>Driver Dashboard</h1>
+                <p class="subtitle">Active Tracking Session</p>
+            </div>
+            
+            <div class="info-panel">
+                <h3>Driver Information</h3>
+                <p><strong>ID:</strong> <span id="dash-driver-id"></span></p>
+                <p><strong>Name:</strong> <span id="dash-driver-name"></span></p>
+                <p><strong>Phone:</strong> <span id="dash-driver-phone"></span></p>
+                <p><strong>Route:</strong> <span id="dash-driver-route"></span></p>
+                <p><strong>Status:</strong> <span class="status-badge status-online">Online</span></p>
+            </div>
+            
+            <div class="info-panel">
+                <h3>Current Location Data</h3>
+                <p><strong>GPS Coordinates:</strong> <span id="dash-coordinates">Fetching...</span></p>
+                <p><strong>Speed:</strong> <span id="dash-speed">0 km/h</span></p>
+                <p><strong>Accuracy:</strong> <span id="dash-accuracy">±0 m</span></p>
+                <p><strong>Last Update:</strong> <span id="dash-last-update">Just now</span></p>
+                <p><strong>Total Updates:</strong> <span id="dash-update-count">0</span></p>
+                <p><a class="map-link" id="dash-map-link" target="_blank">Open in Google Maps</a></p>
+            </div>
+            
+            <div class="btn-grid">
+                <button class="btn back" onclick="showScreen('welcome-screen')">Back</button>
+                <button class="btn" onclick="updateDriverLocation()">Update Location</button>
+            </div>
+            <button class="btn gold full-width" style="margin-top: 15px;" onclick="stopTracking()">Stop Tracking Session</button>
+        </div>
+
+        <!-- Student Tracking Screen -->
+        <div id="student-tracking" class="screen">
+            <div class="header">
+                <h1>Student Access</h1>
+                <p class="subtitle">Real-Time Bus Location Tracking</p>
+            </div>
+            
+            <div class="form-section">
+                <label>Search Method</label>
+                <select id="search-method" onchange="toggleSearchMethod()">
+                    <option value="route">Search by Route</option>
+                    <option value="phone">Search by Phone Number</option>
+                </select>
+            </div>
+            
+            <div id="route-search" class="form-section">
+                <label>Select Bus Route</label>
+                <select id="student-route">
+                    <option value="">Choose Route</option>
+                    <option value="Route A - SRM University to T.Nagar">Route A - SRM to T.Nagar</option>
+                    <option value="Route B - SRM University to Chennai Central">Route B - SRM to Chennai Central</option>
+                    <option value="Route C - SRM University to Tambaram">Route C - SRM to Tambaram</option>
+                    <option value="Route D - SRM University to Velachery">Route D - SRM to Velachery</option>
+                    <option value="Route E - SRM University to Anna Nagar">Route E - SRM to Anna Nagar</option>
+                    <option value="Route F - SRM University to Adyar">Route F - SRM to Adyar</option>
+                    <option value="Route G - SRM University to Guindy">Route G - SRM to Guindy</option>
+                    <option value="Route H - SRM University to OMR IT Corridor">Route H - SRM to OMR IT Corridor</option>
+                </select>
+            </div>
+            
+            <div id="phone-search" class="form-section" style="display: none;">
+                <label>Driver Phone Number</label>
+                <input type="tel" id="student-phone" placeholder="+91 1234567890">
+            </div>
+            
+            <div class="btn-grid">
+                <button class="btn back" onclick="showScreen('welcome-screen')">Back</button>
+                <button class="btn gold" onclick="trackBus()">Track Bus</button>
+            </div>
+            
+            <div id="tracking-result" style="display: none;">
+                <div class="divider"></div>
+                
+                <div class="info-panel">
+                    <h3>Bus Driver Information</h3>
+                    <p><strong>Name:</strong> <span id="track-driver-name"></span></p>
+                    <p><strong>Phone:</strong> <span id="track-driver-phone"></span></p>
+                    <p><strong>Route:</strong> <span id="track-driver-route"></span></p>
+                    <p><strong>Status:</strong> <span id="track-driver-status"></span></p>
+                </div>
+                
+                <div class="info-panel">
+                    <h3>Live Location</h3>
+                    <p><strong>Coordinates:</strong> <span id="track-coordinates"></span></p>
+                    <p><strong>Speed:</strong> <span id="track-speed"></span></p>
+                    <p><strong>Last Update:</strong> <span id="track-last-update"></span></p>
+                    <p><a class="map-link" id="track-map-link" target="_blank">Open in Google Maps</a></p>
+                </div>
+                
+                <div class="history-section" id="track-history">
+                    <h4>Location History</h4>
+                    <div id="history-list"></div>
+                </div>
+                
+                <div class="btn-grid" style="margin-top: 20px;">
+                    <button class="btn" onclick="refreshTracking()">Refresh Location</button>
+                    <button class="btn gold" onclick="callDriver()">Call Driver</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Drivers Screen -->
+        <div id="all-drivers" class="screen">
+            <div class="header">
+                <h1>All Registered Drivers</h1>
+                <p class="subtitle">Complete Driver Directory</p>
+            </div>
+            
+            <div class="driver-list" id="drivers-list"></div>
+            
+            <button class="btn back full-width" onclick="showScreen('welcome-screen')" style="margin-top: 25px;">Back to Home</button>
+        </div>
+
+        <!-- Live Map Screen -->
+        <div id="map-screen" class="screen">
+            <div class="header">
+                <h1>Live Map</h1>
+                <p class="subtitle">View bus locations in real-time</p>
+            </div>
+            
+            <div id="google-map" style="width: 100%; height: 420px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.3);"></div>
+            
+            <div class="btn-grid" style="margin-top: 20px;">
+                <button class="btn back" onclick="showScreen('welcome-screen')">Back</button>
+                <button class="btn gold" onclick="renderAllMarkers()">Refresh Markers</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        const drivers = {};
+        const locationHistory = {};
+        let currentDriverId = null;
+        let updateInterval = null;
+        let updateCount = 0;
+        let currentTrackedDriver = null;
+
+        // Live Map state
+        let map = null;
+        let mapMarkers = {};
+        let mapReady = false;
+
+        // Initialize Google Map (callback from API script)
+        function initMap() {
+            const defaultCenter = { lat: 12.8230, lng: 80.0444 };
+            const canvas = document.getElementById('google-map');
+            if (!canvas) {
+                // Map screen may not be in DOM yet; defer until screen shows
+                return;
+            }
+            map = new google.maps.Map(canvas, {
+                center: defaultCenter,
+                zoom: 12,
+                mapTypeId: 'roadmap',
+            });
+            mapReady = true;
+            renderAllMarkers();
+        }
+
+        // Render markers for all drivers
+        function renderAllMarkers() {
+            if (!mapReady || !map) return;
+            Object.values(drivers).forEach(d => updateMapMarker(d.driverId));
+        }
+
+        // Create or update marker for a driver
+        function updateMapMarker(driverId) {
+            if (!mapReady || !map) return;
+            const d = drivers[driverId];
+            if (!d) return;
+            const pos = { lat: d.latitude, lng: d.longitude };
+            if (!mapMarkers[driverId]) {
+                mapMarkers[driverId] = new google.maps.Marker({
+                    position: pos,
+                    map,
+                    title: `${d.name} (${d.driverId})`,
+                    label: d.name ? d.name.charAt(0) : '🚌'
+                });
+            } else {
+                mapMarkers[driverId].setPosition(pos);
+            }
+        }
+
+        // Center map on a specific driver
+        function focusDriverOnMap(driverId) {
+            if (!mapReady || !map) return;
+            const d = drivers[driverId];
+            if (!d) return;
+            map.panTo({ lat: d.latitude, lng: d.longitude });
+            map.setZoom(14);
+            updateMapMarker(driverId);
+        }
+
+        // Live tracking controllers
+        let driverWatchId = null;
+        let studentLiveIntervalId = null;
+
+        // Request geolocation permission, then start real-time tracking
+        function requestLocationPermissionAndStart() {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by this browser.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const driver = drivers[currentDriverId];
+                    if (!driver) return;
+                    driver.latitude = position.coords.latitude;
+                    driver.longitude = position.coords.longitude;
+                    driver.accuracy = position.coords.accuracy;
+                    driver.speed = position.coords.speed ? position.coords.speed * 3.6 : 0;
+                    driver.heading = position.coords.heading || 0;
+                    driver.lastUpdate = new Date();
+                    driver.status = 'online';
+
+                    updateCount = 0;
+                    updateDashboard();
+                    if (mapReady) updateMapMarker(currentDriverId);
+                    showScreen('driver-dashboard');
+
+                    startDriverWatch();
+                },
+                (error) => {
+                    let errorMsg = 'Location permission required to start tracking. ';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg += 'Permission was denied.'; break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg += 'Location unavailable.'; break;
+                        case error.TIMEOUT:
+                            errorMsg += 'Request timed out.'; break;
+                        default:
+                            errorMsg += 'Unknown error.';
+                    }
+                    alert(errorMsg + '\n\nPlease allow location access and try again.');
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        // Start continuous driver location updates
+        function startDriverWatch() {
+            if (!navigator.geolocation) return;
+            if (driverWatchId) navigator.geolocation.clearWatch(driverWatchId);
+            driverWatchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    if (!currentDriverId) return;
+                    const driver = drivers[currentDriverId];
+                    driver.latitude = position.coords.latitude;
+                    driver.longitude = position.coords.longitude;
+                    driver.accuracy = position.coords.accuracy;
+                    driver.speed = position.coords.speed ? position.coords.speed * 3.6 : 0;
+                    driver.heading = position.coords.heading || 0;
+                    driver.lastUpdate = new Date();
+
+                    if (!locationHistory[currentDriverId]) locationHistory[currentDriverId] = [];
+                    locationHistory[currentDriverId].unshift({
+                        lat: driver.latitude,
+                        lng: driver.longitude,
+                        speed: driver.speed,
+                        accuracy: driver.accuracy,
+                        timestamp: new Date()
+                    });
+                    if (locationHistory[currentDriverId].length > 10) locationHistory[currentDriverId].pop();
+
+                    updateCount++;
+                    updateDashboard();
+                    if (mapReady) updateMapMarker(currentDriverId);
+                },
+                (error) => {
+                    // Fallback: simulate slight movement
+                    if (!currentDriverId) return;
+                    const driver = drivers[currentDriverId];
+                    driver.latitude += (Math.random() - 0.5) * 0.001;
+                    driver.longitude += (Math.random() - 0.5) * 0.001;
+                    driver.accuracy = 5 + Math.random() * 10;
+                    driver.speed = Math.random() * 50;
+                    driver.heading = Math.random() * 360;
+                    driver.lastUpdate = new Date();
+
+                    if (!locationHistory[currentDriverId]) locationHistory[currentDriverId] = [];
+                    locationHistory[currentDriverId].unshift({
+                        lat: driver.latitude,
+                        lng: driver.longitude,
+                        speed: driver.speed,
+                        accuracy: driver.accuracy,
+                        timestamp: new Date()
+                    });
+                    if (locationHistory[currentDriverId].length > 10) locationHistory[currentDriverId].pop();
+
+                    updateCount++;
+                    updateDashboard();
+                    if (mapReady) updateMapMarker(currentDriverId);
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        function stopDriverWatch() {
+            if (driverWatchId) {
+                navigator.geolocation.clearWatch(driverWatchId);
+                driverWatchId = null;
+            }
+        }
+
+        // Student live updates
+        function startStudentLiveUpdates() {
+            stopStudentLiveUpdates();
+            studentLiveIntervalId = setInterval(() => {
+                if (!currentTrackedDriver) return;
+                displayTrackingResult(currentTrackedDriver);
+                if (mapReady) updateMapMarker(currentTrackedDriver.driverId);
+            }, 3000);
+        }
+
+        function stopStudentLiveUpdates() {
+            if (studentLiveIntervalId) {
+                clearInterval(studentLiveIntervalId);
+                studentLiveIntervalId = null;
+            }
+        }
+
+        // Initialize sample drivers
+        function initializeDrivers() {
+            const sampleDrivers = [
+                ["DRV001", "Sabari", "+91 9894323058", "Route A - SRM University to T.Nagar"],
+                ["DRV002", "Suresh Babu", "+91 9876543211", "Route B - SRM University to Chennai Central"],
+                ["DRV003", "Murugan S", "+91 9876543212", "Route C - SRM University to Tambaram"],
+                ["DRV004", "Krishnan R", "+91 9876543213", "Route D - SRM University to Velachery"],
+                ["DRV005", "Ganesh P", "+91 9876543214", "Route E - SRM University to Anna Nagar"],
+                ["DRV006", "Selvam K", "+91 9876543215", "Route F - SRM University to Adyar"],
+                ["DRV007", "Ravi M", "+91 9876543216", "Route G - SRM University to Guindy"],
+                ["DRV008", "Vinod T", "+91 9876543217", "Route H - SRM University to OMR IT Corridor"]
+            ];
+
+            sampleDrivers.forEach(([id, name, phone, route]) => {
+                drivers[id] = {
+                    driverId: id,
+                    name: name,
+                    phone: phone,
+                    route: route,
+                    status: 'offline',
+                    latitude: 12.8230,
+                    longitude: 80.0444,
+                    accuracy: 0,
+                    speed: 0,
+                    heading: 0,
+                    lastUpdate: new Date()
+                };
+            });
+        }
+
+        // Screen navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+
+            // Stop student live updates when leaving the student tracking screen
+            if (screenId !== 'student-tracking') {
+                stopStudentLiveUpdates();
+            }
+
+            if (screenId === 'map-screen' && mapReady && map) {
+                setTimeout(() => {
+                    google.maps.event.trigger(map, 'resize');
+                    renderAllMarkers();
+                }, 100);
+            }
+        }
+
+        // Fetch driver details
+        function fetchDriverDetails() {
+            const driverId = document.getElementById('driver-id').value.trim();
+            if (!driverId) {
+                alert('Please enter a Driver ID');
+                return;
+            }
+
+            const driver = drivers[driverId];
+            if (driver) {
+                document.getElementById('driver-name').value = driver.name;
+                document.getElementById('driver-phone').value = driver.phone;
+                document.getElementById('driver-route').value = driver.route;
+                alert('Driver details loaded successfully!');
+            } else {
+                alert('Driver not found. Please enter details manually.');
+            }
+        }
+
+        // Driver login
+        function driverLogin() {
+            const driverId = document.getElementById('driver-id').value.trim();
+            const name = document.getElementById('driver-name').value.trim();
+            const phone = document.getElementById('driver-phone').value.trim();
+            const route = document.getElementById('driver-route').value;
+
+            if (!driverId || !name || !phone || !route) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (!drivers[driverId]) {
+                drivers[driverId] = {
+                    driverId, name, phone, route,
+                    status: 'offline',
+                    latitude: 12.8230,
+                    longitude: 80.0444,
+                    accuracy: 0,
+                    speed: 0,
+                    heading: 0,
+                    lastUpdate: new Date()
+                };
+            } else {
+                drivers[driverId].name = name;
+                drivers[driverId].phone = phone;
+                drivers[driverId].route = route;
+                drivers[driverId].status = 'offline';
+                drivers[driverId].lastUpdate = new Date();
+            }
+
+            currentDriverId = driverId;
+            updateCount = 0;
+
+            // Gate tracking behind location permission and start watch
+            requestLocationPermissionAndStart();
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            const driver = drivers[currentDriverId];
+            document.getElementById('dash-driver-id').textContent = driver.driverId;
+            document.getElementById('dash-driver-name').textContent = driver.name;
+            document.getElementById('dash-driver-phone').textContent = driver.phone;
+            document.getElementById('dash-driver-route').textContent = driver.route;
+            document.getElementById('dash-coordinates').textContent = 
+                `${driver.latitude.toFixed(6)}, ${driver.longitude.toFixed(6)}`;
+            document.getElementById('dash-speed').textContent = `${driver.speed.toFixed(1)} km/h`;
+            document.getElementById('dash-accuracy').textContent = `±${driver.accuracy.toFixed(1)} m`;
+            document.getElementById('dash-last-update').textContent = driver.lastUpdate.toLocaleTimeString();
+            document.getElementById('dash-update-count').textContent = updateCount;
+            document.getElementById('dash-map-link').href = 
+                `https://www.google.com/maps?q=${driver.latitude},${driver.longitude}`;
+        }
+
+        // Start location updates
+        function startLocationUpdates() {
+            updateDriverLocation();
+            updateInterval = setInterval(updateDriverLocation, 10000);
+        }
+
+        // Update driver location using real geolocation
+        function updateDriverLocation() {
+            if (!currentDriverId) return;
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const driver = drivers[currentDriverId];
+                        driver.latitude = position.coords.latitude;
+                        driver.longitude = position.coords.longitude;
+                        driver.accuracy = position.coords.accuracy;
+                        driver.speed = position.coords.speed ? position.coords.speed * 3.6 : 0; // Convert m/s to km/h
+                        driver.heading = position.coords.heading || 0;
+                        driver.lastUpdate = new Date();
+
+                        if (!locationHistory[currentDriverId]) {
+                            locationHistory[currentDriverId] = [];
+                        }
+                        locationHistory[currentDriverId].unshift({
+                            lat: driver.latitude,
+                            lng: driver.longitude,
+                            speed: driver.speed,
+                            accuracy: driver.accuracy,
+                            timestamp: new Date()
+                        });
+
+                        if (locationHistory[currentDriverId].length > 10) {
+                            locationHistory[currentDriverId].pop();
+                        }
+
+                        updateCount++;
+                        updateDashboard();
+                        if (mapReady) {
+                            updateMapMarker(currentDriverId);
+                        }
+                    },
+                    (error) => {
+                        console.error('Geolocation error:', error);
+                        // Fallback to simulated location if real location fails
+                        const driver = drivers[currentDriverId];
+                        driver.latitude += (Math.random() - 0.5) * 0.001;
+                        driver.longitude += (Math.random() - 0.5) * 0.001;
+                        driver.accuracy = 5 + Math.random() * 10;
+                        driver.speed = Math.random() * 50;
+                        driver.heading = Math.random() * 360;
+                        driver.lastUpdate = new Date();
+
+                        if (!locationHistory[currentDriverId]) {
+                            locationHistory[currentDriverId] = [];
+                        }
+                        locationHistory[currentDriverId].unshift({
+                            lat: driver.latitude,
+                            lng: driver.longitude,
+                            speed: driver.speed,
+                            accuracy: driver.accuracy,
+                            timestamp: new Date()
+                        });
+
+                        if (locationHistory[currentDriverId].length > 10) {
+                            locationHistory[currentDriverId].pop();
+                        }
+
+                        updateCount++;
+                        updateDashboard();
+                        if (mapReady) {
+                            updateMapMarker(currentDriverId);
+                        }
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 5000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        // Stop tracking
+        function stopTracking() {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+            // Stop live watchers
+            stopDriverWatch();
+            stopStudentLiveUpdates();
+            if (currentDriverId) {
+                drivers[currentDriverId].status = 'offline';
+                currentDriverId = null;
+            }
+            showScreen('welcome-screen');
+        }
+
+        // Toggle search method
+        function toggleSearchMethod() {
+            const method = document.getElementById('search-method').value;
+            if (method === 'route') {
+                document.getElementById('route-search').style.display = 'block';
+                document.getElementById('phone-search').style.display = 'none';
+            } else {
+                document.getElementById('route-search').style.display = 'none';
+                document.getElementById('phone-search').style.display = 'block';
+            }
+        }
+
+        // Track bus
+        function trackBus() {
+            const method = document.getElementById('search-method').value;
+            let driver = null;
+
+            if (method === 'route') {
+                const route = document.getElementById('student-route').value;
+                if (!route) {
+                    alert('Please select a route');
+                    return;
+                }
+                driver = Object.values(drivers).find(d => d.route === route);
+            } else {
+                const phone = document.getElementById('student-phone').value.trim();
+                if (!phone) {
+                    alert('Please enter a phone number');
+                    return;
+                }
+                // Search by phone number (with or without +91)
+                const normalizedPhone = phone.replace(/\s+/g, '');
+                driver = Object.values(drivers).find(d => {
+                    const driverPhone = d.phone.replace(/\s+/g, '');
+                    return driverPhone === normalizedPhone || 
+                           driverPhone === `+91${normalizedPhone}` ||
+                           driverPhone.replace('+91', '') === normalizedPhone.replace('+91', '');
+                });
+            }
+
+            if (!driver) {
+                alert('No driver found for this phone number');
+                return;
+            }
+
+            // If searching by phone, fetch real-time location
+            if (method === 'phone') {
+                fetchDriverLocationByPhone(driver);
+            } else {
+                displayTrackingResult(driver);
+                startStudentLiveUpdates();
+            }
+        }
+
+        // Fetch driver location by phone number
+        function fetchDriverLocationByPhone(driver) {
+            if (navigator.geolocation) {
+                // Show loading message
+                document.getElementById('tracking-result').style.display = 'block';
+            if (mapReady) {
+                updateMapMarker(driver.driverId);
+            }
+                document.getElementById('track-driver-name').textContent = driver.name + ' (Fetching location...)';
+                document.getElementById('track-driver-phone').textContent = driver.phone;
+                document.getElementById('track-driver-route').textContent = driver.route;
+                document.getElementById('track-coordinates').textContent = 'Fetching GPS...';
+                
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        // Update driver's location with real GPS data
+                        driver.latitude = position.coords.latitude;
+                        driver.longitude = position.coords.longitude;
+                        driver.accuracy = position.coords.accuracy;
+                        driver.speed = position.coords.speed ? position.coords.speed * 3.6 : 0;
+                        driver.heading = position.coords.heading || 0;
+                        driver.lastUpdate = new Date();
+                        driver.status = 'online';
+
+                        // Add to location history
+                        if (!locationHistory[driver.driverId]) {
+                            locationHistory[driver.driverId] = [];
+                        }
+                        locationHistory[driver.driverId].unshift({
+                            lat: driver.latitude,
+                            lng: driver.longitude,
+                            speed: driver.speed,
+                            accuracy: driver.accuracy,
+                            timestamp: new Date()
+                        });
+
+                        if (locationHistory[driver.driverId].length > 10) {
+                            locationHistory[driver.driverId].pop();
+                        }
+
+                        // Display the updated tracking result
+                        displayTrackingResult(driver);
+                        startStudentLiveUpdates();
+                        
+                        // Show success message
+                        setTimeout(() => {
+                            alert(`Real-time location fetched successfully!\n\nDriver: ${driver.name}\nCoordinates: ${driver.latitude.toFixed(6)}, ${driver.longitude.toFixed(6)}\nAccuracy: ±${driver.accuracy.toFixed(1)} m`);
+                        }, 100);
+                    },
+                    (error) => {
+                        let errorMsg = 'Unable to fetch real-time location. ';
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMsg += 'Location permission denied.';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMsg += 'Location information unavailable.';
+                                break;
+                            case error.TIMEOUT:
+                                errorMsg += 'Location request timed out.';
+                                break;
+                            default:
+                                errorMsg += 'An unknown error occurred.';
+                        }
+                        alert(errorMsg + '\n\nShowing last known location instead.');
+                        displayTrackingResult(driver);
+                        startStudentLiveUpdates();
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by this browser.\n\nShowing last known location.');
+                displayTrackingResult(driver);
+                startStudentLiveUpdates();
+            }
+        }
+
+        // Display tracking result
+        function displayTrackingResult(driver) {
+            currentTrackedDriver = driver;
+            
+            document.getElementById('track-driver-name').textContent = driver.name;
+            document.getElementById('track-driver-phone').textContent = driver.phone;
+            document.getElementById('track-driver-route').textContent = driver.route;
+            
+            const statusBadge = `<span class="status-badge status-${driver.status}">${driver.status}</span>`;
+            document.getElementById('track-driver-status').innerHTML = statusBadge;
+            
+            document.getElementById('track-coordinates').textContent = 
+                `${driver.latitude.toFixed(6)}, ${driver.longitude.toFixed(6)}`;
+            document.getElementById('track-speed').textContent = `${driver.speed.toFixed(1)} km/h`;
+            document.getElementById('track-last-update').textContent = driver.lastUpdate.toLocaleTimeString();
+            
+            // Use Google Maps API key for the map link
+            const mapsUrl = `https://www.google.com/maps?q=${driver.latitude},${driver.longitude}&key=${GOOGLE_MAPS_API_KEY}`;
+            document.getElementById('track-map-link').href = mapsUrl;
+
+            const history = locationHistory[driver.driverId] || [];
+            const historyHtml = history.length ? history.map((loc, i) => 
+                `<div class="history-item">
+                    ${loc.timestamp.toLocaleTimeString()} | ${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)} | 
+                    Speed: ${loc.speed.toFixed(1)} km/h | Accuracy: ±${loc.accuracy.toFixed(1)} m
+                </div>`
+            ).join('') : '<p style="text-align: center; color: #666;">No location history available</p>';
+            
+            document.getElementById('history-list').innerHTML = historyHtml;
+            document.getElementById('tracking-result').style.display = 'block';
+            if (mapReady) {
+                updateMapMarker(driver.driverId);
+                focusDriverOnMap(driver.driverId);
+            }
+        }
+
+        // Refresh tracking
+        function refreshTracking() {
+            if (!currentTrackedDriver) {
+                alert('No driver is currently being tracked');
+                return;
+            }
+            
+            // Fetch fresh location data
+            const method = document.getElementById('search-method').value;
+            if (method === 'phone') {
+                fetchDriverLocationByPhone(currentTrackedDriver);
+            } else {
+                // For route search, just update the display
+                displayTrackingResult(currentTrackedDriver);
+            }
+        }
+
+        // Call driver
+        function callDriver() {
+            if (!currentTrackedDriver) {
+                alert('No driver is currently being tracked');
+                return;
+            }
+
+            const phone = currentTrackedDriver.phone;
+            const name = currentTrackedDriver.name;
+            
+            window.location.href = `tel:${phone}`;
+            
+            setTimeout(() => {
+                alert(`Calling ${name}\nPhone: ${phone}`);
+            }, 100);
+        }
+
+        // Google Maps API Key
+        const GOOGLE_MAPS_API_KEY = 'AIzaSyDylqOu3QykA0gf_vgNAbdpSOwiZL5XYgo';
+
+        // Open driver location in map
+        function openDriverMap(driverId) {
+            const driver = drivers[driverId];
+            if (!driver) {
+                alert('Driver not found');
+                return;
+            }
+
+            // Request the driver's real-time location
+            if (navigator.geolocation) {
+                const confirmFetch = confirm(`Fetch real-time location for ${driver.name}?\n\nThis will request the current device location.`);
+                
+                if (confirmFetch) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            const lat = position.coords.latitude;
+                            const lng = position.coords.longitude;
+                            
+                            // Update driver's location in the system
+                            driver.latitude = lat;
+                            driver.longitude = lng;
+                            driver.accuracy = position.coords.accuracy;
+                            driver.speed = position.coords.speed ? position.coords.speed * 3.6 : 0;
+                            driver.lastUpdate = new Date();
+                            
+                            // Open in Google Maps with API key
+                            const mapsUrl = `https://www.google.com/maps/api/staticmap?center=${lat},${lng}&zoom=15&size=600x400&markers=color:red%7Clabel:${driver.name.charAt(0)}%7C${lat},${lng}&key=${GOOGLE_MAPS_API_KEY}`;
+                            const interactiveMapsUrl = `https://www.google.com/maps?q=${lat},${lng}&key=${GOOGLE_MAPS_API_KEY}`;
+                            window.open(interactiveMapsUrl, '_blank');
+                            
+                            alert(`Location updated for ${driver.name}\n\nCoordinates: ${lat.toFixed(6)}, ${lng.toFixed(6)}\nAccuracy: ±${position.coords.accuracy.toFixed(1)} m`);
+                        },
+                        (error) => {
+                            let errorMsg = 'Unable to fetch location. ';
+                            switch(error.code) {
+                                case error.PERMISSION_DENIED:
+                                    errorMsg += 'Location permission denied.';
+                                    break;
+                                case error.POSITION_UNAVAILABLE:
+                                    errorMsg += 'Location information unavailable.';
+                                    break;
+                                case error.TIMEOUT:
+                                    errorMsg += 'Location request timed out.';
+                                    break;
+                                default:
+                                    errorMsg += 'An unknown error occurred.';
+                            }
+                            alert(errorMsg + '\n\nOpening last known location instead.');
+                            
+                            // Open last known location with API key
+                            const mapsUrl = `https://www.google.com/maps?q=${driver.latitude},${driver.longitude}&key=${GOOGLE_MAPS_API_KEY}`;
+                            window.open(mapsUrl, '_blank');
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 0
+                        }
+                    );
+                }
+            } else {
+                alert('Geolocation is not supported by this browser.\n\nOpening last known location.');
+                const mapsUrl = `https://www.google.com/maps?q=${driver.latitude},${driver.longitude}&key=${GOOGLE_MAPS_API_KEY}`;
+                window.open(mapsUrl, '_blank');
+            }
+        }
+
+        // View all drivers
+        function viewAllDrivers() {
+            let html = '';
+            Object.values(drivers).forEach(driver => {
+                html += `
+                    <div class="driver-card">
+                        <div class="driver-card-header">
+                            <div class="driver-info">
+                                <div class="driver-name">${driver.name} (${driver.driverId})</div>
+                                <div class="driver-details">
+                                    ${driver.phone}<br>
+                                    ${driver.route}
+                                </div>
+                            </div>
+                            <span class="status-badge status-${driver.status}">${driver.status}</span>
+                        </div>
+                        <div class="driver-actions">
+                            <button class="btn small gold" onclick="openDriverMap('${driver.driverId}')">📍 Open in Map</button>
+                            <button class="btn small" onclick="window.location.href='tel:${driver.phone}'">📞 Call</button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('drivers-list').innerHTML = html;
+            showScreen('all-drivers');
+        }
+
+        // Initialize on page load
+        initializeDrivers();
+    </script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDylqOu3QykA0gf_vgNAbdpSOwiZL5XYgo&callback=initMap" async defer></script>
+</body>
+</html>
